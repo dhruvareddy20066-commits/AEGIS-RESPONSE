@@ -1,0 +1,85 @@
+@import 'tailwindcss';
+@theme {
+  --color-aqua: #48e0cb;
+  --color-amber: #ffbd59;
+  --color-ok: #46d99b;
+  --color-muted: #9baac1;
+}
+body {
+  color: #f4f7ff;
+  min-height: 100vh;
+  font-family: Manrope, Inter, system-ui, sans-serif;
+  background:
+    linear-gradient(#ffffff08 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(circle at 80% 0%, #45d6f522, transparent 45%),
+    #080d19;
+}
+.glass {
+  background: #ffffff0e;
+  border: 1px solid #ffffff1f;
+  border-radius: 0.75rem;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px #0006;
+  padding: 1rem;
+}
+.btn {
+  border: 1px solid #45d6f5;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  cursor: pointer;
+  background: #45d6f51f;
+  transition: background 0.2s;
+}
+.btn:hover {
+  background: #45d6f540;
+}
+.nav-link {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+}
+.nav-link:hover {
+  background: #ffffff14;
+}
+.nav-link[aria-current] {
+  background: #45d6f526;
+  box-shadow: inset 3px 0 #45d6f5;
+}
+.field {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  background: #0b1535;
+  border: 1px solid #ffffff40;
+}
+:focus-visible {
+  outline: 3px solid #67e8f9;
+  outline-offset: 2px;
+}
+.pulse {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.veh {
+  background: #22d3ee;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  transition: transform 2.5s linear;
+}
+.leaflet-zoom-anim .veh {
+  transition: none;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+  .veh {
+    transition: none;
+  }
+}
