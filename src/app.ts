@@ -9,6 +9,7 @@ import { decisionFacts } from './explain.js';
 import { post } from './geo.js';
 import { errors, manage } from './manage.js';
 import { narrate } from './services.js';
+import type { Store } from './store.js';
 import type { Deps, State } from './types.js';
 
 const orderSchema = z.object({
@@ -24,14 +25,25 @@ const eventSchema = z.enum(['rain', 'block', 'surge', 'breakdown', 'reset']);
 export function createApp(
   deps: Deps,
   approval = false,
+  store?: Store,
 ): { app: Express; tick: () => Promise<void> } {
   const fresh = (): State => ({ ...createState(), approval });
   let state: State = fresh();
   let queue: Promise<unknown> = Promise.resolve();
   let report: { key: string; value: ReturnType<typeof narrate> } | undefined;
   // All state changes run one at a time, so a tick never overlaps a simulation event.
+  // With a store (serverless), each change loads and saves the shared state under a lock.
+  const shared = async <T>(fn: () => T | Promise<T>): Promise<T> => {
+    if (!store) return fn();
+    return store.locked(async () => {
+      state = (await store.load()) ?? state;
+      const result = await fn();
+      await store.save(state);
+      return result;
+    });
+  };
   const run = <T>(fn: () => T | Promise<T>): Promise<T> => {
-    const next = queue.then(fn);
+    const next = queue.then(() => shared(fn));
     queue = next.catch(() => undefined);
     return next;
   };
@@ -91,6 +103,17 @@ export function createApp(
   );
   app.use(express.static('web/dist'));
   app.use('/api', rateLimit({ windowMs: 60_000, limit: 120 }), express.json({ limit: '10kb' }));
+  // Serverless has no background loop, so reads advance the simulation when a step is due.
+  if (store)
+    app.use('/api', async (req, _res, next) => {
+      if (req.method === 'GET')
+        await run(async () => {
+          if (Date.now() - (state.lastTick ?? 0) < 3000) return;
+          state.lastTick = Date.now();
+          await commander(state, deps);
+        });
+      next();
+    });
   app.get('/api/state', (_req, res) => {
     res.json(state);
   });

@@ -68,6 +68,7 @@ export interface State {
   log: LogEntry[];
   seq: number;
   approval?: boolean;
+  lastTick?: number;
 }
 export interface Deps {
   rain: () => Promise<{ mm: number; source: State['weather'] }>;
